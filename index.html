@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Natal — Tela Interativa de Evento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <main class="screen" id="screen-root" data-qr-count="2">
+    <!-- Lateral Esquerda: QR Codes dinâmicos -->
+    <aside class="qr-rail" id="qr-rail" data-mode="stack" aria-label="Códigos QR para convidados">
+      <div class="qr-rail-list" id="qr-rail-list"></div>
+      <div class="qr-carousel-bar" id="qr-carousel-bar" hidden>
+        <button type="button" class="carousel-btn" id="carousel-prev" aria-label="Página anterior de QR Codes">‹</button>
+        <div class="carousel-dots" id="carousel-dots" aria-label="Páginas de QR Codes"></div>
+        <button type="button" class="carousel-btn" id="carousel-next" aria-label="Próxima página de QR Codes">›</button>
+      </div>
+    </aside>
+
+    <!-- Painel Principal -->
+    <section class="main-stage">
+      <header class="stage-header">
+        <div class="greeting">
+          <p class="occasion" id="display-subtitle">Confraternização · 2026</p>
+          <h1 id="display-title">Feliz Natal</h1>
+        </div>
+
+        <div class="header-right">
+          <div class="clock-block" id="clock-block" aria-live="polite">
+            <span id="clock-time" class="clock-time">--:--</span>
+            <span id="clock-date" class="clock-date">22 de dezembro</span>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" class="icon-btn" id="toggle-snow" aria-label="Alternar efeito visual"
+              title="Alternar efeito visual">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round">
+                <path d="M12 2v20M4.93 7l14.14 10M19.07 7L4.93 17M12 6l2-2m-2 2l-2-2M12 18l2 2m-2-2l-2 2" />
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="toggle-fullscreen" aria-label="Tela cheia" title="Tela cheia">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" />
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="open-settings" aria-label="Personalizar tela e Spotify"
+              title="Configurações">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="divider"></div>
+
+      <!-- Estado 1: Boas-vindas / Sem Spotify conectado -->
+      <div id="view-welcome" class="stage-view">
+        <div class="welcome-hero">
+          <div class="ornament" id="welcome-ornament" aria-hidden="true"></div>
+
+          <div class="welcome-copy">
+            <h2 id="display-welcome-title">Que a noite seja leve, bonita e cheia de música boa.</h2>
+            <p class="welcome-note">
+              O Spotify não libera a fila ao vivo de uma <strong>Jam</strong> sem login do anfitrião.
+              Conecte sua conta para exibir <em>Tocando agora</em> e as próximas faixas, ou incorpore uma playlist
+              diretamente aqui.
+            </p>
+            <div class="welcome-actions">
+              <button type="button" class="btn btn--primary" id="btn-connect-spotify">
+                Conectar Spotify ao vivo
+              </button>
+              <button type="button" class="btn btn--ghost" id="btn-embed-playlist">
+                Incorporar playlist
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado 2: Spotify Ao Vivo (OAuth PKCE) -->
+      <div id="view-live" class="stage-view" hidden>
+        <div class="now-playing">
+          <div class="cover-wrap">
+            <img id="np-cover" src="" alt="Capa do álbum" />
+          </div>
+          <div class="np-details">
+            <div class="np-status">
+              <span class="live-dot" id="np-dot"></span>
+              <span id="np-label">Tocando agora</span>
+              <span class="np-device" id="np-device"></span>
+            </div>
+            <h2 id="np-title" class="np-title">—</h2>
+            <p id="np-artist" class="np-artist">—</p>
+            <div class="np-album-row">
+              <p id="np-album" class="np-album">—</p>
+              <a id="np-spotify-link" class="np-spotify-link" href="https://open.spotify.com" target="_blank"
+                rel="noopener noreferrer" hidden>Abrir no Spotify</a>
+            </div>
+            <div class="progress-wrap">
+              <span id="np-elapsed" class="time-num">0:00</span>
+              <div class="progress-track">
+                <div id="np-progress" class="progress-fill"></div>
+              </div>
+              <span id="np-duration" class="time-num">0:00</span>
+            </div>
+            <div class="np-controls" aria-label="Controles de reprodução">
+              <button type="button" class="ctrl-btn" id="btn-prev" aria-label="Música anterior" title="Anterior">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+                </svg>
+              </button>
+              <button type="button" class="ctrl-btn ctrl-btn--primary" id="btn-play-pause" aria-label="Tocar ou pausar"
+                title="Play / Pause">
+                <svg id="icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg id="icon-pause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+                  hidden>
+                  <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                </svg>
+              </button>
+              <button type="button" class="ctrl-btn" id="btn-next" aria-label="Próxima música" title="Próxima">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <section class="queue-section" aria-labelledby="queue-heading">
+          <div class="queue-header">
+            <h3 id="queue-heading">Próximas na fila</h3>
+            <span id="queue-count" class="queue-count"></span>
+          </div>
+          <ol id="queue-list" class="queue-list"></ol>
+          <p id="queue-empty" class="queue-empty" hidden>A fila está vazia no momento. Escaneie o QR da Jam para
+            adicionar músicas!</p>
+        </section>
+      </div>
+
+      <!-- Estado 3: Playlist Incorporada do Spotify -->
+      <div id="view-embed" class="stage-view" hidden>
+        <div class="embed-header">
+          <div>
+            <h3>Preview da playlist</h3>
+            <p class="embed-sub">Acompanhe as músicas e escaneie o QR ao lado para entrar na Jam.</p>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="btn-change-embed">Trocar</button>
+        </div>
+        <div class="embed-frame-wrap">
+          <iframe id="spotify-iframe" title="Playlist do Spotify" width="100%" height="100%" frameborder="0"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        </div>
+      </div>
+
+      <footer class="stage-footer">
+        <span id="display-footer">Escaneie os QR Codes à esquerda para participar</span>
+        <span id="connection-status" class="status-text"></span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Modal de Configuração com Abas -->
+  <dialog id="settings-dialog" class="settings-dialog">
+    <form method="dialog" class="dialog-inner" id="settings-form">
+      <div class="dialog-header">
+        <h2>Configurar Tela</h2>
+        <button type="submit" class="icon-btn" value="cancel" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="tabs-nav" role="tablist" aria-label="Seções de configuração">
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="tab-qrs"
+          data-tab="tab-qrs">QR Codes</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-theme"
+          data-tab="tab-theme">Aparência</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content"
+          data-tab="tab-content">Textos &amp; Backup</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-spotify"
+          data-tab="tab-spotify">Spotify</button>
+      </div>
+
+      <div class="dialog-body">
+        <!-- Aba 1: QR Codes -->
+        <section id="tab-qrs" class="tab-panel" role="tabpanel">
+          <div class="dialog-row-between">
+            <h3>QR Codes na lateral</h3>
+            <label class="inline-field">
+              <span>Layout</span>
+              <select id="select-qr-layout">
+                <option value="auto">Automático</option>
+                <option value="carousel">Carrossel (2 por vez)</option>
+                <option value="grid">Grade (2 colunas)</option>
+              </select>
+            </label>
+          </div>
+
+          <ul id="qr-manager-list" class="qr-manager-list" aria-label="Lista de QR Codes configurados"></ul>
+
+          <div class="dialog-divider"></div>
+
+          <div id="qr-editor" class="qr-editor">
+            <h3 id="qr-editor-heading">Adicionar novo QR Code</h3>
+            <div class="field-grid">
+              <label class="field">
+                <span>Tipo</span>
+                <select id="qr-type">
+                  <option value="spotify">Spotify (Jam ou Playlist)</option>
+                  <option value="wifi">Rede Wi-Fi</option>
+                  <option value="photos">Google Fotos / Álbum</option>
+                  <option value="link">Link personalizado</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Cor do selo</span>
+                <select id="qr-accent">
+                  <option value="green">Verde</option>
+                  <option value="crimson">Vermelho</option>
+                  <option value="gold">Dourado</option>
+                  <option value="blue">Azul</option>
+                  <option value="neutral">Neutro</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Selo / Tag</span>
+                <input type="text" id="qr-tag" placeholder="Ex.: Google Fotos" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Título</span>
+                <input type="text" id="qr-title" placeholder="Ex.: Compartilhe suas fotos" autocomplete="off" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Descrição (opcional)</span>
+              <input type="text" id="qr-desc" placeholder="Ex.: Envie os registros da noite para o álbum da família."
+                autocomplete="off" />
+            </label>
+
+            <div id="qr-url-fields">
+              <label class="field">
+                <span>URL / Link</span>
+                <input type="url" id="qr-url" placeholder="https://..." autocomplete="off" />
+              </label>
+            </div>
+
+            <div id="qr-wifi-fields" hidden>
+              <div class="field-grid">
+                <label class="field">
+                  <span>Nome da rede (SSID)</span>
+                  <input type="text" id="qr-wifi-ssid" placeholder="Ex.: MinhaRede-Visitantes" autocomplete="off" />
+                </label>
+                <label class="field">
+                  <span>Segurança</span>
+                  <select id="qr-wifi-sec">
+                    <option value="WPA">WPA / WPA2 / WPA3</option>
+                    <option value="WEP">WEP</option>
+                    <option value="nopass">Aberta (sem senha)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-grid">
+                <label class="field">
+                  <span>Senha</span>
+                  <input type="text" id="qr-wifi-pass" placeholder="Senha do Wi-Fi" autocomplete="off" />
+                </label>
+                <label class="field">
+                  <span>Nota / BSSID (opcional)</span>
+                  <input type="text" id="qr-wifi-bssid" placeholder="Ex.: 00:11:22:33:44:55" autocomplete="off" />
+                </label>
+              </div>
+            </div>
+
+            <div class="dialog-row">
+              <button type="button" class="btn btn--primary" id="btn-save-qr">Salvar QR</button>
+              <button type="button" class="btn btn--ghost" id="btn-cancel-qr" hidden>Cancelar edição</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Aba 2: Aparência -->
+        <section id="tab-theme" class="tab-panel" role="tabpanel" hidden>
+          <h3>Temas prontos</h3>
+          <div class="preset-grid" id="preset-grid">
+            <button type="button" class="preset-btn" data-preset="pine-gold">
+              <span class="preset-swatch" style="background: linear-gradient(135deg, #0e1f17 50%, #d8b26e 50%);"></span>
+              <span>Pinho &amp; Ouro</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="wine-night">
+              <span class="preset-swatch" style="background: linear-gradient(135deg, #1f0d12 50%, #e2c287 50%);"></span>
+              <span>Noite de Vinho</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="new-year">
+              <span class="preset-swatch" style="background: linear-gradient(135deg, #0d111a 50%, #e8c468 50%);"></span>
+              <span>Réveillon Dourado</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="nordic-blue">
+              <span class="preset-swatch" style="background: linear-gradient(135deg, #0d1926 50%, #9ec5e8 50%);"></span>
+              <span>Inverno Nórdico</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="warm-party">
+              <span class="preset-swatch" style="background: linear-gradient(135deg, #24140e 50%, #f0a854 50%);"></span>
+              <span>Festa Quente</span>
+            </button>
+          </div>
+
+          <div class="dialog-divider"></div>
+
+          <h3>Cores personalizadas</h3>
+          <div class="color-grid">
+            <label class="color-field">
+              <input type="color" id="color-bg-deep" />
+              <span>Fundo principal</span>
+            </label>
+            <label class="color-field">
+              <input type="color" id="color-bg-mid" />
+              <span>Fundo brilho</span>
+            </label>
+            <label class="color-field">
+              <input type="color" id="color-accent" />
+              <span>Destaque</span>
+            </label>
+            <label class="color-field">
+              <input type="color" id="color-ink" />
+              <span>Texto</span>
+            </label>
+            <label class="color-field">
+              <input type="color" id="color-paper" />
+              <span>Papel dos QRs</span>
+            </label>
+          </div>
+
+          <div class="dialog-divider"></div>
+
+          <h3>Efeitos e ilustração</h3>
+          <div class="field-grid field-grid--3">
+            <label class="field">
+              <span>Efeito de fundo</span>
+              <select id="select-effect">
+                <option value="snow">Neve suave</option>
+                <option value="sparkles">Luzes douradas</option>
+                <option value="confetti">Confetes festivos</option>
+                <option value="stars">Estrelas cintilantes</option>
+                <option value="none">Sem efeito</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Intensidade</span>
+              <select id="select-effect-intensity">
+                <option value="low">Sutil</option>
+                <option value="medium">Médio</option>
+                <option value="high">Intenso</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Ilustração inicial</span>
+              <select id="select-ornament">
+                <option value="tree">Árvore de Natal</option>
+                <option value="star">Estrela</option>
+                <option value="music">Notas musicais</option>
+                <option value="none">Nenhuma</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- Aba 3: Textos & Backup -->
+        <section id="tab-content" class="tab-panel" role="tabpanel" hidden>
+          <h3>Textos da tela</h3>
+          <label class="field">
+            <span>Título principal</span>
+            <input type="text" id="input-title" placeholder="Ex.: Feliz Natal" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Subtítulo / Ocasião</span>
+            <input type="text" id="input-subtitle" placeholder="Ex.: Confraternização · 2026" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Mensagem inicial (quando Spotify não estiver conectado)</span>
+            <input type="text" id="input-welcome"
+              placeholder="Ex.: Que a noite seja leve, bonita e cheia de música boa." autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Texto do rodapé</span>
+            <input type="text" id="input-footer"
+              placeholder="Ex.: Escaneie os QR Codes à esquerda para participar" autocomplete="off" />
+          </label>
+          <label class="checkbox-field">
+            <input type="checkbox" id="check-show-clock" />
+            <span>Exibir relógio e data no topo</span>
+          </label>
+
+          <div class="dialog-divider"></div>
+
+          <h3>Backup da configuração</h3>
+          <p class="dialog-help">
+            Exporte seus QR codes, cores e textos em JSON para salvar ou transferir para outro computador.
+            Tokens de login do Spotify nunca são incluídos.
+          </p>
+          <div class="dialog-row">
+            <button type="button" class="btn btn--ghost" id="btn-export-config">Exportar JSON</button>
+            <button type="button" class="btn btn--ghost" id="btn-import-config">Importar JSON</button>
+            <input type="file" id="input-import-file" accept="application/json" hidden />
+            <button type="button" class="btn btn--danger" id="btn-reset-all">Restaurar padrão</button>
+          </div>
+        </section>
+
+        <!-- Aba 4: Spotify -->
+        <section id="tab-spotify" class="tab-panel" role="tabpanel" hidden>
+          <div class="dialog-section">
+            <h3>Spotify ao vivo (Tocando agora + Fila da Jam)</h3>
+            <p class="dialog-help" id="spotify-mode-hint">
+              Conecte sua conta Spotify Premium para exibir a música atual, fila da Jam e controles de reprodução.
+            </p>
+
+            <div class="dialog-row">
+              <button type="button" class="btn btn--primary" id="btn-oauth-login">Conectar com Spotify</button>
+              <button type="button" class="btn btn--ghost" id="btn-oauth-logout" hidden>Desconectar</button>
+            </div>
+
+            <p class="privacy-note">
+              Os tokens de acesso ficam armazenados apenas no seu navegador (<code>localStorage</code>), sem servidor
+              intermediário.
+            </p>
+
+            <details class="advanced-box" id="spotify-advanced-box">
+              <summary>Configuração avançada (Client ID próprio)</summary>
+              <ol class="dialog-steps">
+                <li>Acesse <a href="https://developer.spotify.com/dashboard" target="_blank"
+                    rel="noopener noreferrer">developer.spotify.com/dashboard</a> e crie um app.</li>
+                <li>Em <strong>Redirect URIs</strong>, adicione exatamente:
+                  <div class="copy-uri-row">
+                    <code id="redirect-uri-display"></code>
+                    <button type="button" class="btn btn--ghost btn--sm" id="btn-copy-redirect">Copiar</button>
+                  </div>
+                </li>
+                <li>Cole o <strong>Client ID</strong> abaixo e clique em <em>Conectar com Spotify</em>.</li>
+              </ol>
+              <label class="field">
+                <span>Spotify Client ID</span>
+                <input type="text" id="input-client-id" placeholder="Ex.: 9f3c2a1b..." autocomplete="off" />
+              </label>
+            </details>
+          </div>
+
+          <div class="dialog-divider"></div>
+
+          <div class="dialog-section">
+            <h3>Opção 2: Incorporar uma Playlist (sem login)</h3>
+            <p class="dialog-help">
+              Cole o link ou ID de uma playlist pública do Spotify para mostrar a lista de músicas aqui na tela.
+            </p>
+            <label class="field">
+              <span>Link da Playlist do Spotify</span>
+              <input type="url" id="input-playlist-url" placeholder="https://open.spotify.com/playlist/..."
+                autocomplete="off" />
+            </label>
+            <div class="dialog-row">
+              <button type="button" class="btn btn--primary" id="btn-save-embed">Mostrar Playlist</button>
+              <button type="button" class="btn btn--ghost" id="btn-clear-embed">Voltar para boas-vindas</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="settings-feedback" class="settings-feedback" role="status"></div>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="qr-gen.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
